@@ -5,8 +5,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>XyroTeam</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer>
+  </script>
 </head>
+
 <body>
   <div class="app">
 
@@ -30,6 +38,7 @@
     </aside>
 
     <main class="main">
+
       <div class="ai-columns">
 
         <section class="ai-panel gemini">
@@ -59,12 +68,21 @@
       </div>
 
       <footer class="composer">
+
         <textarea
           id="messageInput"
           placeholder="Message your AI team..."
           rows="1"
         ></textarea>
+
         <button id="sendButton" title="Send message">↑</button>
+
+        <div
+          class="cf-turnstile"
+          data-sitekey="0x4AAAAAAGXPUCKcjcjRd6Po"
+          data-theme="dark">
+        </div>
+
       </footer>
 
     </main>
