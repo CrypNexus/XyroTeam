@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XyroTeam</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">⚡ XyroTeam</div>
+
+      <button id="newChat" class="new-chat">
+        <span>＋</span> New Chat
+      </button>
+
+      <button id="settingsButton" class="settings-button">
+        <span>⚙</span> Settings
+      </button>
+
+      <div class="history">
+        <div class="history-title">CHAT HISTORY</div>
+        <div id="chatHistory" class="chat-history">
+          <p class="empty-history">No chats yet</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="ai-columns">
+
+        <section class="ai-panel gemini">
+          <header class="ai-header">
+            <span class="ai-icon">✦</span>
+            <span>Gemini</span>
+          </header>
+          <div class="ai-messages" id="geminiMessages"></div>
+        </section>
+
+        <section class="ai-panel chatgpt">
+          <header class="ai-header">
+            <span class="ai-icon">◉</span>
+            <span>ChatGPT</span>
+          </header>
+          <div class="ai-messages" id="chatgptMessages"></div>
+        </section>
+
+        <section class="ai-panel claude">
+          <header class="ai-header">
+            <span class="ai-icon">✳</span>
+            <span>Claude</span>
+          </header>
+          <div class="ai-messages" id="claudeMessages"></div>
+        </section>
+
+      </div>
+
+      <footer class="composer">
+        <textarea
+          id="messageInput"
+          placeholder="Message your AI team..."
+          rows="1"
+        ></textarea>
+        <button id="sendButton" title="Send message">↑</button>
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
