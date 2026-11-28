@@ -1,93 +1,76 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>XyroTeam</title>
-
+  <meta name="theme-color" content="#101116">
+  <title>XyroTeam — AI Team Workspace</title>
   <link rel="stylesheet" href="style.css">
-
-  <script
-    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-    async
-    defer>
-  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
-
 <body>
   <div class="app">
-
     <aside class="sidebar">
-      <div class="brand">⚡ XyroTeam</div>
-
-      <button id="newChat" class="new-chat">
-        <span>＋</span> New Chat
-      </button>
-
-      <button id="settingsButton" class="settings-button">
-        <span>⚙</span> Settings
-      </button>
-
+      <div class="brand"><span class="brand-mark">✦</span> XyroTeam</div>
+      <button id="newChat" class="new-chat"><span>＋</span> New chat</button>
+      <div class="sidebar-actions">
+        <button id="exportButton" class="side-action">⇩ Export chat</button>
+        <button id="settingsButton" class="side-action">⚙ Settings</button>
+      </div>
       <div class="history">
-        <div class="history-title">CHAT HISTORY</div>
-        <div id="chatHistory" class="chat-history">
-          <p class="empty-history">No chats yet</p>
-        </div>
+        <div class="history-heading"><span>YOUR CHATS</span><button id="clearHistoryButton" title="Delete all chats">Clear</button></div>
+        <div id="chatHistory" class="chat-history"><p class="empty-history">Your conversations will appear here.</p></div>
       </div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Free AI mode <span class="version">v1.0</span></div>
     </aside>
-
     <main class="main">
-
-      <div class="ai-columns">
-
-        <section class="ai-panel gemini">
-          <header class="ai-header">
-            <span class="ai-icon">✦</span>
-            <span>Gemini</span>
-          </header>
-          <div class="ai-messages" id="geminiMessages"></div>
-        </section>
-
-        <section class="ai-panel chatgpt">
-          <header class="ai-header">
-            <span class="ai-icon">◉</span>
-            <span>ChatGPT</span>
-          </header>
-          <div class="ai-messages" id="chatgptMessages"></div>
-        </section>
-
-        <section class="ai-panel claude">
-          <header class="ai-header">
-            <span class="ai-icon">✳</span>
-            <span>Claude</span>
-          </header>
-          <div class="ai-messages" id="claudeMessages"></div>
-        </section>
-
+      <div class="topbar">
+        <div><div class="eyebrow">MULTI-AGENT WORKSPACE</div><h1 id="conversationTitle">New conversation</h1></div>
+        <div class="topbar-right"><span class="model-chip">✦ Gemma 4 · Cloudflare AI</span></div>
       </div>
-
-      <footer class="composer">
-
-        <textarea
-          id="messageInput"
-          placeholder="Message your AI team..."
-          rows="1"
-        ></textarea>
-
-        <button id="sendButton" title="Send message">↑</button>
-
-        <div
-          class="cf-turnstile"
-          data-sitekey="0x4AAAAAAGXPUCKcjcjRd6Po"
-          data-theme="dark">
+      <div class="ai-columns">
+        <section class="ai-panel researcher">
+          <header class="ai-header"><span class="agent-icon">⌕</span><div><strong>Researcher</strong><small>Ideas &amp; information</small></div><span class="agent-status">READY</span></header>
+          <div class="ai-messages" id="geminiMessages"><div class="welcome-card"><span>⌕</span><strong>Researcher</strong><p>I'll explore your question, identify useful information, and suggest ideas.</p></div></div>
+        </section>
+        <section class="ai-panel planner">
+          <header class="ai-header"><span class="agent-icon">◈</span><div><strong>Planner</strong><small>Solutions &amp; next steps</small></div><span class="agent-status">READY</span></header>
+          <div class="ai-messages" id="chatgptMessages"><div class="welcome-card"><span>◈</span><strong>Planner</strong><p>I'll organize the ideas into a clear, practical plan.</p></div></div>
+        </section>
+        <section class="ai-panel reviewer">
+          <header class="ai-header"><span class="agent-icon">✓</span><div><strong>Reviewer</strong><small>Checks &amp; improvements</small></div><span class="agent-status">READY</span></header>
+          <div class="ai-messages" id="claudeMessages"><div class="welcome-card"><span>✓</span><strong>Reviewer</strong><p>I'll check the answers, spot gaps, and recommend improvements.</p></div></div>
+        </section>
+      </div>
+      <footer class="composer-wrap">
+        <div id="attachmentList" class="attachment-list"></div>
+        <div class="composer">
+          <label class="attach-button" for="fileInput" title="Attach a text file">＋</label>
+          <input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js" multiple hidden>
+          <textarea id="messageInput" placeholder="Ask your AI team anything..." rows="1"></textarea>
+          <button id="sendButton" title="Send message">↑</button>
         </div>
-
+        <div class="composer-bottom">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGXPUCKcjcjRd6Po" data-theme="dark"></div>
+          <span>Enter to send · Shift + Enter for a new line</span>
+        </div>
       </footer>
-
     </main>
   </div>
-
+  <div id="settingsModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <button id="closeSettings" class="modal-close" aria-label="Close">×</button>
+      <div class="modal-kicker">WORKSPACE SETTINGS</div>
+      <h2>About XyroTeam</h2>
+      <p class="modal-copy">Three specialist agents work together using a shared conversation and a Cloudflare-hosted AI model.</p>
+      <div class="setting-row"><span>AI model</span><strong>Gemma 4 · Cloudflare Workers AI</strong></div>
+      <div class="setting-row"><span>Agent roles</span><strong>Researcher · Planner · Reviewer</strong></div>
+      <div class="setting-row"><span>Chat storage</span><strong>This browser only</strong></div>
+      <div class="notice">Free usage has provider limits. XyroTeam does not activate paid billing. Conversations saved in this browser are not synced to another device.</div>
+      <button id="closeSettingsBottom" class="primary-button">Got it</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
   <script src="script.js"></script>
 </body>
 </html>
