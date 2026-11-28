@@ -12,9 +12,9 @@ let chats = [];
 let currentChat = null;
 
 const providers = [
-  { id: "gemini", name: "Gemini", panel: geminiMessages },
-  { id: "openai", name: "ChatGPT", panel: chatgptMessages },
-  { id: "claude", name: "Claude", panel: claudeMessages }
+  { id: "gemini", name: "Researcher", panel: geminiMessages },
+  { id: "chatgpt", name: "Planner", panel: chatgptMessages },
+  { id: "claude", name: "Reviewer", panel: claudeMessages }
 ];
 
 function createChat() {
@@ -76,32 +76,19 @@ function renderChat() {
 
   currentChat.messages.forEach(message => {
     if (message.provider === "all") {
-      providers.forEach(p => addMessage(p.panel, message.sender, message.text));
+      providers.forEach(p =>
+        addMessage(p.panel, message.sender, message.text)
+      );
     } else {
-      const provider = providers.find(p => p.id === message.provider);
-      if (provider) addMessage(provider.panel, message.sender, message.text);
+      const provider = providers.find(
+        p => p.id === message.provider
+      );
+
+      if (provider) {
+        addMessage(provider.panel, message.sender, message.text);
+      }
     }
   });
-}
-
-async function askAI(provider, history, token) {
-  const response = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      provider,
-      messages: history,
-      turnstileToken: token
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Request failed");
-  }
-
-  return data.reply;
 }
 
 async function sendMessage() {
@@ -138,35 +125,70 @@ async function sendMessage() {
   renderHistory();
   sendButton.disabled = true;
 
-  await Promise.all(providers.map(async provider => {
-    const panel = provider.panel;
-    addMessage(panel, provider.name, "Thinking...");
+  const loading = {};
 
-    try {
-      const history = chat.messages.map(m => ({
-        role: m.sender === "You" ? "user" : "assistant",
-        content: m.text
-      }));
+  providers.forEach(p => {
+    loading[p.id] = document.createElement("div");
+    loading[p.id].className = "chat-message";
+    loading[p.id].textContent = p.name + ": Thinking...";
+    p.panel.appendChild(loading[p.id]);
+  });
 
-      const reply = await askAI(provider.id, history, token);
+  try {
+    const history = chat.messages.map(m => ({
+      role: m.sender === "You" ? "user" : "assistant",
+      content: m.text
+    }));
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: history,
+        turnstileToken: token
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    if (!Array.isArray(data.replies)) {
+      throw new Error("Invalid AI response");
+    }
+
+    data.replies.forEach(result => {
+      const provider = providers.find(p => p.id === result.id);
+      if (!provider) return;
+
+      loading[result.id]?.remove();
+
+      const reply = result.error
+        ? "Error: " + result.error
+        : result.reply;
 
       chat.messages.push({
-        provider: provider.id,
+        provider: result.id,
         sender: provider.name,
         text: reply
       });
 
       if (currentChat === chat) {
-        panel.lastElementChild?.remove();
-        addMessage(panel, provider.name, reply);
+        addMessage(provider.panel, provider.name, reply);
       }
-    } catch (error) {
+    });
+
+  } catch (error) {
+    providers.forEach(p => {
+      loading[p.id]?.remove();
+
       if (currentChat === chat) {
-        panel.lastElementChild?.remove();
-        addMessage(panel, provider.name, "Error: " + error.message);
+        addMessage(p.panel, p.name, "Error: " + error.message);
       }
-    }
-  }));
+    });
+  }
 
   window.turnstile?.reset();
   sendButton.disabled = false;
